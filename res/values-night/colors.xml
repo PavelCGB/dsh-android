@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="claude_bg">#262624</color>
+    <color name="claude_surface">#30302E</color>
+    <color name="claude_text">#F5F4EF</color>
+    <color name="claude_muted">#A8A49C</color>
+    <color name="claude_accent">#D97757</color>
+    <color name="claude_border">#3E3E3B</color>
+</resources>

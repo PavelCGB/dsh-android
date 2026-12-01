@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Address opened on first launch; change it (or use the menu) for your network. -->
+    <string name="default_url" translatable="false">http://192.168.1.50:8080</string>
+    <!-- GitHub repository that publishes the APK: owner/name -->
+    <string name="github_repo" translatable="false">owner/dsh-android</string>
+</resources>

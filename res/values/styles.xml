@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:colorAccent">@color/claude_accent</item>
+        <item name="android:colorPrimary">@color/claude_bg</item>
+        <item name="android:colorPrimaryDark">@color/claude_bg</item>
+        <item name="android:colorBackground">@color/claude_bg</item>
+        <item name="android:windowBackground">@color/claude_bg</item>
+        <item name="android:statusBarColor">@color/claude_bg</item>
+        <item name="android:navigationBarColor">@color/claude_bg</item>
+        <item name="android:textColorPrimary">@color/claude_text</item>
+        <item name="android:textColorSecondary">@color/claude_muted</item>
+        <item name="android:actionBarStyle">@style/AppBar</item>
+    </style>
+
+    <style name="AppBar" parent="@android:style/Widget.DeviceDefault.ActionBar.Solid">
+        <item name="android:background">@color/claude_bg</item>
+        <item name="android:titleTextStyle">@style/AppBarTitle</item>
+        <item name="android:displayOptions">showHome|showTitle</item>
+    </style>
+
+    <style name="AppBarTitle" parent="@android:style/TextAppearance.DeviceDefault.Widget.ActionBar.Title">
+        <item name="android:textColor">@color/claude_text</item>
+        <item name="android:textSize">20sp</item>
+    </style>
+
+    <style name="UpdateButton" parent="@android:style/Widget.DeviceDefault.Button.Borderless">
+        <item name="android:textColor">@color/claude_accent</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+</resources>
