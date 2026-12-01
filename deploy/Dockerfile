@@ -12,4 +12,5 @@ ENV HOME=/data
 VOLUME ["/data"]
 EXPOSE 8080
 
-CMD ["dsh", "web", "--host", "0.0.0.0", "--port", "8080"]
+# dsh refuses a wildcard bind (0.0.0.0), so the container's own address is used.
+CMD ["sh", "-c", "exec dsh web --host \"$(hostname -i | awk '{print $1}')\" --port 8080 --no-open"]

@@ -8,6 +8,12 @@
 | Домашний сервер/NAS + Tailscale | нет | 0 | доступ из любой сети, без белого IP |
 | Termux на самом телефоне | нет | 0 | агент живёт в телефоне (экспериментально) |
 
+**Проверено на живом хосте**, это важно для всех вариантов ниже:
+
+- `--host 0.0.0.0` DSH не принимает: «binding every interface would expose remote code execution to the network». Нужен конкретный адрес — отсюда `127.0.0.1` в systemd и адрес контейнера в Dockerfile.
+- Токен не привязан к хосту. При запросе `?token=…` сервер выдаёт cookie для того authority, по которому к нему пришли, — значит адрес из печати `dsh web` можно смело переписать на домен или Tailscale-IP, токен тот же. Проверено: один и тот же токен отдал `303` и с `Host: 192.168.2.99:8080`, и с `Host: 192.168.2.50:8080`.
+- Токен живёт до перезапуска хоста: при каждом старте печатается новый.
+
 ## 1. VPS: Docker + Caddy
 
 На сервере (Ubuntu 24.04, 1 ГБ RAM хватит):
@@ -18,11 +24,8 @@ curl -fsSL https://get.docker.com | sh
 
 # DSH
 git clone <этот-репозиторий> dsh-android && cd dsh-android/deploy
+# в Caddyfile поставь свой домен, A-запись должна указывать на IP сервера
 sudo docker compose up -d --build
-
-# HTTPS: домен A-записью на IP сервера, затем
-sudo docker run --rm -v caddy_data:/data -v "$PWD/Caddyfile:/etc/caddy/Caddyfile" \
-  -p 80:80 -p 443:443 caddy:2
 ```
 
 Токен-URL печатается в лог и меняется при каждом запуске:
@@ -31,13 +34,14 @@ sudo docker run --rm -v caddy_data:/data -v "$PWD/Caddyfile:/etc/caddy/Caddyfile
 sudo docker compose logs web | grep -o 'http://[^ ]*token=[^ ]*'
 ```
 
-В приложении: меню → **Адрес** → заменить `http://127.0.0.1:8080` на свой домен, токен оставить:
+В приложении: меню → **Адрес** → заменить `http://<адрес-контейнера>:8080` на свой домен, токен оставить:
 
 ```
 https://dsh.example.com/?token=…
 ```
 
-Cookie привязана к хосту из заголовка `Host`, поэтому `Caddyfile` передаёт его как есть (`header_up Host {host}`) — иначе будет 401.
+`Caddyfile` передаёт `Host` как есть (`header_up Host {host}`) — без этого cookie выдалась бы на адрес контейнера и браузер её не сохранил.
+
 
 ## 2. Домашний сервер + Tailscale
 
@@ -54,7 +58,7 @@ sudo cp dsh.service /etc/systemd/system/ && sudo systemctl enable --now dsh
 sudo journalctl -u dsh | grep -o 'http://[^ ]*token=[^ ]*'
 ```
 
-В приложении адрес — `http://100.x.y.z:8080/?token=…`. `serve.ps1` на ПК после этого не нужен.
+В приложении адрес — `http://100.x.y.z:8080/?token=…`. `serve.ps1` на ПК после этого не нужен. Если сервер — тот же домашний ПК (Tailscale на Windows), проще запустить готовый `serve-tailscale.ps1` из корня репозитория: он сам возьмёт `100.x` адрес, поднимет хост и напечатает готовый URL.
 
 ## 3. Termux: DSH на самом телефоне
 
