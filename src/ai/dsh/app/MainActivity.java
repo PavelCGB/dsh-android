@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -321,10 +322,20 @@ public class MainActivity extends Activity {
         String saved = currentUrl();
         input.setText(saved);
         input.setSelection(saved.length());
-        input.setHint("http://192.168.1.50:8080/?token=...");
+        input.setHint("https://dsh.example.com/?token=...");
         new AlertDialog.Builder(this)
                 .setTitle("Адрес DSH")
                 .setView(input)
+                .setNeutralButton("Вставить", (dialog, which) -> {
+                    ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                    ClipData clip = clipboard == null ? null : clipboard.getPrimaryClip();
+                    if (clip == null || clip.getItemCount() == 0) return;
+                    String url = clip.getItemAt(0).coerceToText(this).toString().trim();
+                    if (url.isEmpty()) return;
+                    if (!url.startsWith("http://") && !url.startsWith("https://")) url = "http://" + url;
+                    prefs.edit().putString("url", url).apply();
+                    web.loadUrl(url);
+                })
                 .setPositiveButton("Открыть", (dialog, which) -> {
                     String url = input.getText().toString().trim();
                     if (url.isEmpty()) return;

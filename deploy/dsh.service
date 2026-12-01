@@ -1,0 +1,15 @@
+[Unit]
+Description=DSH web host for the Android app
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=dsh
+Environment=HOME=/srv/dsh
+ExecStart=/usr/bin/dsh web --host 0.0.0.0 --port 8080
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

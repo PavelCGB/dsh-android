@@ -1,0 +1,9 @@
+# Replace with your domain; Caddy fetches the certificate on first request.
+dsh.example.com {
+	reverse_proxy web:8080 {
+		# The auth cookie is bound to the Host header, so the public hostname
+		# has to reach DSH unchanged.
+		header_up Host {host}
+		header_up X-Forwarded-Proto {scheme}
+	}
+}
