@@ -54,6 +54,7 @@ public class MainActivity extends Activity {
     private Uri cameraUri;
     private String updateTag;
     private String updateUrl;
+    private boolean errorDialogOpen;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -79,7 +80,8 @@ public class MainActivity extends Activity {
             @Override
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 if (!request.isForMainFrame()) return;
-                toast("Нет связи с " + request.getUrl().getHost() + " — меню → Адрес");
+                toast("Нет связи с " + request.getUrl().getHost());
+                showConnectError(request.getUrl().getHost());
             }
 
             @Override
@@ -203,6 +205,29 @@ public class MainActivity extends Activity {
         } catch (ActivityNotFoundException ignored) {
             toast("Нет браузера для загрузки");
         }
+    }
+
+    // A blank WebView with no way out is the one dead end this app can hit:
+    // every main-frame failure offers the address dialog instead.
+    private void showConnectError(String host) {
+        if (errorDialogOpen || isFinishing()) return;
+        errorDialogOpen = true;
+        new AlertDialog.Builder(this)
+                .setTitle("Нет связи")
+                .setMessage("Адрес " + (host == null ? "" : host) + " не отвечает.\n\n"
+                        + "На компьютере запусти serve.ps1 (или открой адрес своего сервера) "
+                        + "и вставь напечатанный URL с токеном.")
+                .setPositiveButton("Адрес", (dialog, which) -> {
+                    errorDialogOpen = false;
+                    askAddress();
+                })
+                .setNeutralButton("Повторить", (dialog, which) -> {
+                    errorDialogOpen = false;
+                    web.reload();
+                })
+                .setNegativeButton("Закрыть", (dialog, which) -> errorDialogOpen = false)
+                .setOnCancelListener(dialog -> errorDialogOpen = false)
+                .show();
     }
 
     // --- attachments --------------------------------------------------------

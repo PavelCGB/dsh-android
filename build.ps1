@@ -25,8 +25,8 @@ foreach ($path in @($sdk, $bt, $jar, $jdk)) {
 $env:PATH = "$jdk\bin;$bt;$env:PATH"
 
 # Version comes from the release tag in CI (v1.1 -> 1.1), or from the defaults.
-$versionName = if ($env:VERSION_NAME) { $env:VERSION_NAME } else { '1.1' }
-$versionCode = if ($env:VERSION_CODE) { [int]$env:VERSION_CODE } else { 2 }
+$versionName = if ($env:VERSION_NAME) { $env:VERSION_NAME } else { '1.2' }
+$versionCode = if ($env:VERSION_CODE) { [int]$env:VERSION_CODE } else { 3 }
 
 $build = "$root\build"
 $apk = "$root\dsh-android.apk"
@@ -82,3 +82,4 @@ if ($LASTEXITCODE) { throw "apksigner verify failed" }
 
 & "$bt\aapt2.exe" dump badging $apk | Select-String 'package:|application-label'
 Get-Item $apk | Select-Object Name, Length
+
